@@ -22,3 +22,15 @@ const old=E.saveProgress(E.create());delete old.quest;assert.equal(E.restoreProg
 assert.equal(E.restoreProgress({...old,quest:'invalid'}),null);
 // A full delivery is reachable using only movement and flippers.
 s=E.create();for(const action of [3,2,1,4,5,0,5,2,1,0,1,4,3,4,1,0,5,4,3,0,3,0,5,4,1,0,5,2,5,2,1,2,5,0,3,2,3,2,3,0,1,4,5,2,3,2,3,2,3,0,1,0,3,4,5,0,3,4,1,2,1,0,1,4,5,0,3,0,1,4,5,2,1,0,1,4,1,4,1])for(let i=0;i<30;i++)E.step(s,actions[action],1/60);assert.equal(s.quest,'done','delivery can be completed through controls');
+
+require('node:test').test('lighthouse reminds an idle visitor without accepting a forged completion',()=>{
+ const state=E.create();state.x=2300;state.y=602;state.noticeTime=0;
+ E.step(state,{},1/60);
+ assert.equal(state.won,false);
+ assert.match(state.notice,/needs all three lanterns/);
+ const partial={...E.saveProgress(state),lit:[0,1],won:true};
+ assert.equal(E.restoreProgress(partial),null);
+ const complete={...partial,lit:[0,1,2]};
+ const restored=E.restoreProgress(complete);
+ assert.ok(restored?.won&&restored.delivered);
+});
